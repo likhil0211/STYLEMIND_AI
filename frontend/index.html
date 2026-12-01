@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atelier — See it. Find it. Wear it.</title>
+<meta name="description" content="Upload an outfit photo and explore similar pieces. Demo mode: sample data only.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F8F6F2;--surf:#fff;--ink:#1C1C1C;--mute:#858585;--taupe:#B5A18D;--acc:#8A3B2E;--line:#e6e0d8;--tint:#efe9e1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161412;--surf:#201d1a;--ink:#f2ede6;--mute:#9b948b;--taupe:#b5a18d;--acc:#d98a77;--line:#33302b;--tint:#2a2622}}
+:root[data-theme="dark"]{--bg:#161412;--surf:#201d1a;--ink:#f2ede6;--mute:#9b948b;--taupe:#b5a18d;--acc:#d98a77;--line:#33302b;--tint:#2a2622}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-family:Fraunces,serif;font-size:22px;letter-spacing:.02em;text-decoration:none;color:var(--ink)}
+.links{display:flex;gap:22px;align-items:center}
+.links a{color:var(--ink);text-decoration:none;font-size:14px}
+.burger{display:none;background:none;border:1px solid var(--line);border-radius:8px;width:44px;height:44px}
+@media(max-width:700px){.burger{display:block}.links{display:none;position:absolute;top:60px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--bg);border-bottom:1px solid var(--line)}.links.open{display:flex}.links a{padding:14px 20px;border-top:1px solid var(--line)}}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:13px 24px;font-weight:500;text-decoration:none;display:inline-block;min-height:44px;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:56px 0 40px}
+.hero h1{font-size:clamp(42px,8vw,84px);letter-spacing:-.02em}
+.hero h1 em{color:var(--acc)}
+.hero p{color:var(--mute);max-width:440px;margin:18px 0 26px}
+.collage{position:relative;height:380px}
+.tile{position:absolute;border-radius:140px 140px 12px 12px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#fff;animation:fl 6s ease-in-out infinite}
+.t1{left:0;top:30px;width:46%;height:300px;background:linear-gradient(#3a3330,#1c1c1c)}
+.t2{right:0;top:0;width:46%;height:230px;background:linear-gradient(#cdb9a3,#b5a18d);animation-delay:-2s}
+.t3{right:6%;bottom:0;width:38%;height:140px;background:var(--acc);border-radius:70px 70px 12px 12px;animation-delay:-4s}
+@keyframes fl{50%{transform:translateY(-10px)}}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.collage{height:260px}.t1{height:220px}.t2{height:160px}.t3{height:100px}}
+.badge{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:2px 10px}
+section{padding:48px 0}
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.sec-h h2{font-size:clamp(30px,5vw,46px)}
+.drop{border:1.5px dashed var(--taupe);border-radius:18px;background:var(--surf);padding:34px 20px;text-align:center;transition:.2s}
+.drop.over{border-color:var(--acc);background:var(--tint)}
+.up{display:grid;grid-template-columns:260px 1fr;gap:28px;align-items:start}
+@media(max-width:700px){.up{grid-template-columns:1fr}}
+.prev{position:relative;border-radius:14px;overflow:hidden;background:var(--tint)}
+.prev img{display:block;width:100%;max-height:420px;object-fit:cover}
+.prev .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:1px solid var(--line);background:var(--surf);border-radius:99px;padding:9px 16px;min-height:44px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:13px;color:var(--mute)}
+.err{color:#b3261e;font-size:14px;margin-top:10px;min-height:20px}
+.bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin:14px 0}
+.bar i{display:block;height:100%;width:40%;background:var(--acc);animation:ld 1s infinite linear}
+@keyframes ld{from{margin-left:-40%}to{margin-left:100%}}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+select,input[type=text],input[type=range]{font:inherit;color:var(--ink);background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
+input[type=range]{padding:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .25s,box-shadow .25s;animation:in .4s both}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 28px -14px rgba(0,0,0,.3)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.ph{aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;font-size:64px;position:relative}
+.ph .badge{position:absolute;top:10px;left:10px;background:var(--bg)}
+.cb{padding:12px 14px 14px}
+.cb h3{font-family:Inter,sans-serif;font-size:15px;font-weight:500}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}
+.save{background:none;border:1px solid var(--line);border-radius:50%;width:44px;height:44px;font-size:18px}
+.save.on{color:var(--acc);border-color:var(--acc)}
+.empty{text-align:center;color:var(--mute);padding:40px 10px;border:1px dashed var(--line);border-radius:14px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media(max-width:700px){.steps{grid-template-columns:1fr}}
+.steps div{border-top:1px solid var(--ink);padding-top:14px}
+.steps b{font-family:Fraunces,serif;font-size:30px;color:var(--acc);font-weight:400}
+details{border-bottom:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:500}
+details p{color:var(--mute);margin:8px 0 0}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mute);font-size:13px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,80px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;transition:.3s;font-size:14px;z-index:20}
+#toast.show{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+<a class="logo" href="#top">Atelier</a>
+<button class="burger" id="bg" aria-label="Menu" aria-expanded="false">☰</button>
+<div class="links" id="lk"><a href="#find">Find an outfit</a><a href="#how">How it works</a><a href="#wardrobe">Wardrobe</a><a href="#faq">FAQ</a></div>
+</div></nav>
+
+<main id="top" class="wrap">
+<div class="hero">
+<div>
+<span class="badge">Demo mode</span>
+<h1 style="margin-top:14px">See it. Find it. <em>Wear it.</em></h1>
+<p>Turn any outfit inspiration into your next favourite look. Upload a photo and explore similar pieces, budget alternatives and a wardrobe of your own.</p>
+<a class="btn" href="#find">Find your outfit</a> <a class="btn ghost" href="#results">Explore styles</a>
+</div>
+<div class="collage" aria-hidden="true"><div class="tile t1">Tailoring</div><div class="tile t2">Neutrals</div><div class="tile t3">Accent</div></div>
+</div>
+
+<section id="find">
+<div class="sec-h"><h2>Upload a look</h2><span class="note">JPG, PNG or WEBP · up to 8 MB · stays in your browser</span></div>
+<div class="up">
+<div id="side">
+<div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload image">
+<div style="font-size:34px">⬆</div>
+<p style="margin:6px 0"><b>Drop an image</b>, paste it, or tap to browse</p>
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+</div>
+<div class="prev" id="prev" hidden><img id="img" alt="Your uploaded outfit"><button class="x" id="rm" aria-label="Remove image">✕</button></div>
+<div class="err" id="err" role="alert"></div>
+</div>
+<div>
+<div class="note" id="idle">Upload a photo to begin. In this demo build, the photo is previewed locally but <b>not analysed by AI</b>: the detected pieces and products below are labelled sample data.</div>
+<div id="busy" hidden><b>Analysing…</b><div class="bar"><i></i></div></div>
+<div id="det" hidden>
+<span class="badge">Sample detection · not from your image</span>
+<p class="note" style="margin:8px 0 0">Choose which pieces to search:</p>
+<div class="chips" id="chips"></div>
+<button class="btn" id="go">Search selected</button>
+</div>
+</div>
+</div>
+</section>
+
+<section id="results">
+<div class="sec-h"><h2>Matches</h2><span class="badge">Sample catalogue · not live prices</span></div>
+<div class="tools">
+<input type="text" id="q" placeholder="Search pieces" aria-label="Search">
+<select id="tier" aria-label="Tier"><option value="all">All options</option><option value="similar">Similar style</option><option value="budget">Affordable</option><option value="premium">Premium</option></select>
+<select id="sort" aria-label="Sort"><option value="match">Best match</option><option value="lo">Price low–high</option><option value="hi">Price high–low</option></select>
+<label class="note">Max ₹<span id="pv">20000</span> <input type="range" id="pr" min="1000" max="20000" step="500" value="20000"></label>
+</div>
+<div class="grid" id="grid"></div>
+</section>
+
+<section id="how">
+<div class="sec-h"><h2>How it works</h2></div>
+<div class="steps">
+<div><b>01</b><h3>Upload</h3><p class="note">Any screenshot or photo, from film stills to street style.</p></div>
+<div><b>02</b><h3>Detect</h3><p class="note">Live mode would identify each garment. Demo mode shows sample pieces.</p></div>
+<div><b>03</b><h3>Shop</h3><p class="note">Compare similar, affordable and premium options, then save favourites.</p></div>
+</div>
+</section>
+
+<section id="wardrobe">
+<div class="sec-h"><h2>Your wardrobe</h2>
+<select id="col" aria-label="Collection"><option value="all">All</option><option>Workwear</option><option>Casual</option><option>Party</option><option>Travel</option><option>Wishlist</option></select></div>
+<div class="grid" id="wgrid"></div>
+<p class="note">Saved on this device only (browser storage).</p>
+</section>
+
+<section id="faq">
+<div class="sec-h"><h2>FAQ</h2></div>
+<details><summary>Is this using real AI?</summary><p>Not in this build. It is an honest demo: uploads are previewed locally, and all detections and products are sample data.</p></details>
+<details><summary>Are prices real?</summary><p>No. Prices and brands are illustrative placeholders until a licensed product feed is connected.</p></details>
+<details><summary>Where is my photo stored?</summary><p>Nowhere. It never leaves your browser in this demo.</p></details>
+</section>
+</main>
+<footer><div class="wrap">© 2026 Atelier · Demo build with sample data</div></footer>
+<div id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const P=[
+{id:1,n:"Structured leather jacket",b:"Maison Demo",c:"jacket",p:18500,t:"premium",m:94,e:"🧥",bg:"#3a3330",s:"Streetwear"},
+{id:2,n:"Faux-leather biker jacket",b:"Sample Co.",c:"jacket",p:4200,t:"budget",m:88,e:"🧥",bg:"#5a4d46",s:"Streetwear"},
+{id:3,n:"Cropped moto jacket",b:"Demo Denim",c:"jacket",p:7800,t:"similar",m:91,e:"🧥",bg:"#4a423d",s:"Casual"},
+{id:4,n:"Heavyweight white tee",b:"Sample Co.",c:"top",p:1200,t:"budget",m:90,e:"👕",bg:"#d9d2c7",s:"Minimalist"},
+{id:5,n:"Silk-blend tee",b:"Maison Demo",c:"top",p:9400,t:"premium",m:87,e:"👕",bg:"#e8dfd2",s:"Luxury"},
+{id:6,n:"Boxy cotton tee",b:"Demo Basics",c:"top",p:2100,t:"similar",m:92,e:"👕",bg:"#cfc6b8",s:"Casual"},
+{id:7,n:"Straight indigo jeans",b:"Demo Denim",c:"pants",p:3900,t:"similar",m:93,e:"👖",bg:"#3d5a80",s:"Casual"},
+{id:8,n:"Selvedge raw denim",b:"Maison Demo",c:"pants",p:14800,t:"premium",m:89,e:"👖",bg:"#2c3e5a",s:"Luxury"},
+{id:9,n:"Relaxed blue jeans",b:"Sample Co.",c:"pants",p:1900,t:"budget",m:86,e:"👖",bg:"#5b7ba3",s:"Streetwear"},
+{id:10,n:"Court sneakers, white",b:"Demo Sport",c:"shoes",p:5200,t:"similar",m:95,e:"👟",bg:"#e4ded4",s:"Minimalist"},
+{id:11,n:"Leather low-top",b:"Maison Demo",c:"shoes",p:16900,t:"premium",m:90,e:"👟",bg:"#d6cfc3",s:"Luxury"},
+{id:12,n:"Canvas trainer",b:"Sample Co.",c:"shoes",p:1800,t:"budget",m:84,e:"👟",bg:"#cbbfae",s:"Casual"},
+{id:13,n:"Black shoulder bag",b:"Maison Demo",c:"bag",p:12500,t:"premium",m:91,e:"👜",bg:"#2a2624",s:"Luxury"},
+{id:14,n:"Compact crossbody",b:"Sample Co.",c:"bag",p:2400,t:"budget",m:88,e:"👜",bg:"#463e3a",s:"Casual"}];
+const CATS=[["jacket","Jacket"],["top","T-shirt"],["pants","Jeans"],["shoes","Sneakers"],["bag","Shoulder bag"]];
+let sel=new Set(CATS.map(c=>c[0])), searched=false;
+let W=[];try{W=JSON.parse(localStorage.getItem("atelier-w")||"[]")}catch(e){}
+const saveW=()=>{try{localStorage.setItem("atelier-w",JSON.stringify(W))}catch(e){}};
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),1800)};
+const fmt=n=>"₹"+n.toLocaleString("en-IN");
+const err=m=>$("err").textContent=m||"";
+
+$("bg").onclick=()=>{const o=$("lk").classList.toggle("open");$("bg").setAttribute("aria-expanded",o)};
+$("lk").onclick=()=>$("lk").classList.remove("open");
+
+// upload
+const drop=$("drop"),file=$("file");
+drop.onclick=()=>file.click();
+drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();file.click()}};
+file.onchange=()=>file.files[0]&&take(file.files[0]);
+["dragenter","dragover"].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>e.dataTransfer.files[0]&&take(e.dataTransfer.files[0]));
+document.addEventListener("paste",e=>{const f=[...(e.clipboardData?.files||[])][0];if(f)take(f)});
+function take(f){
+  err();
+  if(!["image/jpeg","image/png","image/webp"].includes(f.type)){err("Unsupported file. Please use JPG, PNG or WEBP.");return}
+  if(f.size>8*1024*1024){err("File is too large. Maximum size is 8 MB.");return}
+  const r=new FileReader();
+  r.onerror=()=>err("Could not read that file. Please try another.");
+  r.onload=()=>{
+    const im=$("img");
+    im.onerror=()=>{err("That image appears to be corrupted.");reset()};
+    im.onload=()=>{drop.hidden=true;$("prev").hidden=false;analyse()};
+    im.src=r.result;
+  };
+  r.readAsDataURL(f);
+}
+function reset(){file.value="";$("img").removeAttribute("src");$("prev").hidden=true;drop.hidden=false;$("det").hidden=true;$("busy").hidden=true;$("idle").hidden=false}
+$("rm").onclick=()=>{reset();toast("Image removed")};
+function analyse(){
+  $("idle").hidden=true;$("det").hidden=true;$("busy").hidden=false;
+  setTimeout(()=>{$("busy").hidden=true;$("det").hidden=false;renderChips();toast("Image loaded · sample detection shown")},1100);
+}
+function renderChips(){
+  $("chips").innerHTML=CATS.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${sel.has(k)}">${l}</button>`).join("");
+  document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);b.setAttribute("aria-pressed",sel.has(k))});
+}
+$("go").onclick=()=>{
+  if(!sel.size){err("Select at least one piece to search.");return}
+  err();searched=true;renderGrid();$("results").scrollIntoView();toast("Showing sample matches");
+};
+
+// results
+function card(p,w){
+  const on=W.some(x=>x.id===p.id);
+  return `<article class="card"><div class="ph" style="background:${p.bg}"><span class="badge">${p.t==="budget"?"Affordable":p.t==="premium"?"Premium":"Similar"}</span>${p.e}</div>
+  <div class="cb"><h3>${p.n}</h3><div class="note">${p.b} · Demo</div>
+  <div class="row"><div><b>${fmt(p.p)}</b>${w?"":`<div class="note">${p.m}% match</div>`}</div>
+  <button class="save ${on?"on":""}" data-id="${p.id}" aria-label="${on?"Remove from":"Save to"} wardrobe" aria-pressed="${on}">${on?"♥":"♡"}</button></div></div></article>`;
+}
+function renderGrid(){
+  const q=$("q").value.trim().toLowerCase(),t=$("tier").value,mx=+$("pr").value,s=$("sort").value;
+  $("pv").textContent=mx;
+  let L=P.filter(p=>(!searched||sel.has(p.c))&&(t==="all"||p.t===t)&&p.p<=mx&&(!q||(p.n+p.b+p.s+p.c).toLowerCase().includes(q)));
+  L.sort((a,b)=>s==="lo"?a.p-b.p:s==="hi"?b.p-a.p:b.m-a.m);
+  $("grid").innerHTML=L.length?L.map(p=>card(p)).join(""):`<div class="empty" style="grid-column:1/-1">No pieces match these filters. Try widening your budget or tier.</div>`;
+  bindSave();
+}
+function renderW(){
+  const c=$("col").value;
+  const L=W.filter(x=>c==="all"||x.col===c).map(x=>P.find(p=>p.id===x.id)).filter(Boolean);
+  $("wgrid").innerHTML=L.length?L.map(p=>card(p,1)).join(""):`<div class="empty" style="grid-column:1/-1">Nothing saved${c==="all"?"":" in "+c} yet. Tap ♡ on any piece to add it.</div>`;
+  bindSave();
+}
+const guess=p=>p.c==="jacket"?"Workwear":p.c==="shoes"?"Casual":p.c==="bag"?"Wishlist":"Casual";
+function bindSave(){
+  document.querySelectorAll(".save").forEach(b=>b.onclick=()=>{
+    const id=+b.dataset.id,i=W.findIndex(x=>x.id===id);
+    if(i>=0){W.splice(i,1);toast("Removed from wardrobe")}else{W.push({id,col:guess(P.find(p=>p.id===id))});toast("Saved to wardrobe")}
+    saveW();renderGrid();renderW();
+  });
+}
+["q","tier","sort","pr"].forEach(i=>$(i).addEventListener("input",renderGrid));
+$("col").onchange=renderW;
+renderGrid();renderW();
+</script>
+</body>
+</html>
