@@ -1,0 +1,1 @@
+# STYLEMIND_AI
