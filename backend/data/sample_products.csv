@@ -1,0 +1,7 @@
+id,title,brand,category,price,tier,color,style,retailer,url,demo
+1,Structured leather jacket,Maison Demo,jacket,18500,premium,black,Luxury,Demo Store,https://example.com/p/1,true
+2,Faux-leather biker jacket,Sample Co.,jacket,4200,budget,black,Streetwear,Demo Store,https://example.com/p/2,true
+3,Heavyweight white tee,Sample Co.,top,1200,budget,white,Minimalist,Demo Store,https://example.com/p/3,true
+4,Straight indigo jeans,Demo Denim,pants,3900,similar,blue,Casual,Demo Store,https://example.com/p/4,true
+5,Court sneakers white,Demo Sport,shoes,5200,similar,white,Minimalist,Demo Store,https://example.com/p/5,true
+6,Compact crossbody,Sample Co.,bag,2400,budget,black,Casual,Demo Store,https://example.com/p/6,true
